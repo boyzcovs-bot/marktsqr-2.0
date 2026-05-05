@@ -3836,7 +3836,7 @@ function buildAIModal(){
           noFind.append(
             el('div',{style:{fontSize:'22px',flexShrink:0}},'⚠️'),
             el('div',{},
-              el('div',{style:{fontWeight:700,fontSize:'13px',color:AMB,marginBottom:'3px'}},result._isError?'Research unavailable':'No price data found'),
+              el('div',{style:{fontWeight:700,fontSize:'13px',color:AMB,marginBottom:'3px'}},'No price data found'),
               el('div',{style:{fontSize:'12px',color:SUB,lineHeight:1.6}},result.matchNote||'No comparable listings found. Please review and fill in the title, price, and description below.')
             )
           );
@@ -4211,7 +4211,7 @@ STEP 4 — RETURN JSON ONLY (no markdown, no explanation outside the JSON):
 }`;
 
       // Kick off the real API call
-      const apiPromise=fetch('/.netlify/functions/ai',{
+      const apiPromise=fetch('https://api.anthropic.com/v1/messages',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
@@ -4254,9 +4254,8 @@ STEP 4 — RETURN JSON ONLY (no markdown, no explanation outside the JSON):
       // Fallback — no findings
       result={
         matchConfidence:'no_match',
-        matchNote:'Research is temporarily unavailable. Fill in the details below and post manually — you can always edit later.',
+        matchNote:'Could not connect to research service. Please fill in the details manually.',
         _noFindings:true,
-        _isError:true,
         itemIdentified:'Unknown Item',
         title:'',
         category:'general',
@@ -4358,7 +4357,7 @@ async function aiNegotiate(item, offerAmount){
   const pct = offer / asking;
 
   try {
-    const res = await fetch('/.netlify/functions/ai', {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({
